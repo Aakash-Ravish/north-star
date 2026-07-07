@@ -1,5 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { NextRequest } from 'next/server';
+import { getClientIp, isRateLimited, tooManyRequests } from '@/lib/rate-limit';
 
 const anthropic = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
@@ -41,6 +42,11 @@ const FALLBACK_QUOTES = {
 
 export async function POST(request: NextRequest) {
   try {
+    // Basic abuse guard before spending tokens.
+    if (isRateLimited(getClientIp(request), { namespace: "preview-notification", max: 15 })) {
+      return tooManyRequests();
+    }
+
     const body = await request.json();
     const { style = 'gentle', userName = 'friend' } = body;
 

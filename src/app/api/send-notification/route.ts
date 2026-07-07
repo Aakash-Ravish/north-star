@@ -1,17 +1,26 @@
 import Anthropic from '@anthropic-ai/sdk';
 import webpush from 'web-push';
 import { NextRequest } from 'next/server';
+import { getClientIp, isRateLimited, tooManyRequests } from '@/lib/rate-limit';
 
 const anthropic = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
 });
 
-// Configure web-push with VAPID keys
-webpush.setVapidDetails(
-  'mailto:contact@northstar.app', // Replace with your email
-  process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
-  process.env.VAPID_PRIVATE_KEY!
+// VAPID keys are optional (push notifications are an opt-in feature, see
+// README/.env.example). Only configure web-push when both keys exist —
+// calling setVapidDetails with undefined throws at module load and takes the
+// whole route (including the health-check GET) down with it.
+const vapidConfigured = !!(
+  process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY
 );
+if (vapidConfigured) {
+  webpush.setVapidDetails(
+    'mailto:contact@northstar.app',
+    process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
+    process.env.VAPID_PRIVATE_KEY!
+  );
+}
 
 const getSystemPromptForNotificationStyle = (style: string) => {
   const basePrompt = "You are Pip, the friendly penguin companion from North Star. Generate ONE daily reminder quote that is personal, encouraging, and perfect for a push notification (max 120 characters).";
@@ -52,6 +61,18 @@ const dailyQuoteCache = new Map<string, { quote: string; date: string }>();
 
 export async function POST(request: NextRequest) {
   try {
+    // Basic abuse guard before spending tokens or sending pushes.
+    if (isRateLimited(getClientIp(request), { namespace: "send-notification", max: 10 })) {
+      return tooManyRequests();
+    }
+
+    if (!vapidConfigured) {
+      return Response.json(
+        { error: 'Push notifications are not configured on this deployment (VAPID keys missing).' },
+        { status: 503 }
+      );
+    }
+
     const body = await request.json();
     const { subscription, style = 'gentle', userId } = body;
 
@@ -156,12 +177,12 @@ export async function POST(request: NextRequest) {
   }
 }
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   // Health check endpoint
   return Response.json({
     status: 'ready',
     service: 'North Star Push Notification API',
-    vapidConfigured: !!(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY),
+    vapidConfigured,
     anthropicConfigured: !!process.env.ANTHROPIC_API_KEY,
     timestamp: new Date().toISOString()
   });

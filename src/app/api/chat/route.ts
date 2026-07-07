@@ -189,7 +189,7 @@ export async function POST(request: NextRequest) {
     // begin with a user turn, so drop any leading assistant messages (e.g. Pip's
     // opening greeting) — otherwise the API rejects the request.
     const apiMessages: { role: 'user' | 'assistant'; content: string }[] = messages
-      .map((msg: any) => ({
+      .map((msg: { role?: string; sender?: string; content?: string }) => ({
         role: (msg.role === 'user' || msg.sender === 'user' ? 'user' : 'assistant') as 'user' | 'assistant',
         content: msg.content as string,
       }))
@@ -218,31 +218,41 @@ export async function POST(request: NextRequest) {
     const encoder = new TextEncoder();
     const readableStream = new ReadableStream({
       async start(controller) {
+        // Track close state so the stream is always terminated exactly once —
+        // even if the upstream ends without emitting message_stop.
+        let closed = false;
+        const finish = (frame: Record<string, unknown>) => {
+          if (closed) return;
+          closed = true;
+          controller.enqueue(encoder.encode(sseFrame(frame)));
+          controller.close();
+        };
         try {
           for await (const chunk of stream) {
             if (chunk.type === 'content_block_delta' && chunk.delta.type === 'text_delta') {
               // Send each chunk of text as it arrives
               const text = chunk.delta.text;
-              if (text) {
+              if (text && !closed) {
                 controller.enqueue(encoder.encode(sseFrame({ text })));
               }
             } else if (chunk.type === 'message_stop') {
               // Signal end of stream
-              controller.enqueue(encoder.encode(sseFrame({ done: true })));
-              controller.close();
+              finish({ done: true });
             }
           }
+          // Upstream ended without message_stop — still send done and close.
+          finish({ done: true });
         } catch (error) {
           console.error('Streaming error:', error);
 
           // Send fallback response if streaming fails
-          const fallbackMessage = FALLBACK_RESPONSES[
-            Math.floor(Math.random() * FALLBACK_RESPONSES.length)
-          ];
-
-          controller.enqueue(encoder.encode(sseFrame({ text: fallbackMessage, error: true })));
-          controller.enqueue(encoder.encode(sseFrame({ done: true })));
-          controller.close();
+          if (!closed) {
+            const fallbackMessage = FALLBACK_RESPONSES[
+              Math.floor(Math.random() * FALLBACK_RESPONSES.length)
+            ];
+            controller.enqueue(encoder.encode(sseFrame({ text: fallbackMessage, error: true })));
+            finish({ done: true });
+          }
         }
       },
     });

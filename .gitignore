@@ -45,3 +45,13 @@ next-env.d.ts
 .claude-flow/
 .swarm/
 .gstack/
+
+# editor/manual backup files
+*.bak
+*.bak[0-9]
+*.backup
+*.fix[0-9]
+*.toggle[0-9]
+*.cleanup
+*.cleanup[0-9]
+*.manual

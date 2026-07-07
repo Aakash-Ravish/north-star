@@ -1,6 +1,8 @@
 # North Star - Mental Health Companion App
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FYOUR-USERNAME%2FNORTH-STAR&env=ANTHROPIC_API_KEY,NEXT_PUBLIC_ADMIN_PASSWORD,NEXT_PUBLIC_VAPID_PUBLIC_KEY,VAPID_PRIVATE_KEY&envDescription=API%20keys%20and%20configuration%20needed%20for%20North%20Star)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAakash-Ravish%2Fnorth-star&env=ANTHROPIC_API_KEY,NEXT_PUBLIC_ADMIN_PASSWORD,NEXT_PUBLIC_VAPID_PUBLIC_KEY,VAPID_PRIVATE_KEY&envDescription=API%20keys%20and%20configuration%20needed%20for%20North%20Star)
+
+**Live demo:** [north-star-liard.vercel.app](https://north-star-liard.vercel.app)
 
 A cheerful, safe space for mental wellness with **Pip**, your friendly penguin companion. Built with Next.js 16, React 19, and Tailwind CSS 4.
 
