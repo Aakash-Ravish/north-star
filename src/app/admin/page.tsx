@@ -6,17 +6,16 @@ import PipPenguin from '@/components/PipPenguin';
 import { User, AppSettings, PipTone, NotificationSettings, NotificationStyle, NotificationTime } from '@/types';
 import { loadFromStorage, saveToStorage, getPipResponse } from '@/utils';
 
-export default function AdminPage() {
+// Everything on this page is the visitor's own data, stored in their browser, so
+// there is no password. Don't add server or other users' data here without real
+// server-side authentication: a NEXT_PUBLIC_ value is visible to every visitor.
+export default function SettingsPage() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [settings, setSettings] = useState<AppSettings | null>(null);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [password, setPassword] = useState('');
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [exportData, setExportData] = useState<string>('');
   const [pushSupported, setPushSupported] = useState(false);
-
-  const ADMIN_PASSWORD = process.env.NEXT_PUBLIC_ADMIN_PASSWORD || 'northstar123';
 
   useEffect(() => {
     // Check if push notifications are supported
@@ -63,17 +62,6 @@ export default function AdminPage() {
 
     setSettings(settingsData);
   }, [router]);
-
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (password === ADMIN_PASSWORD) {
-      setIsAuthenticated(true);
-      setPassword('');
-    } else {
-      alert('Incorrect password!');
-      setPassword('');
-    }
-  };
 
   const updateSetting = (key: keyof AppSettings, value: any) => {
     if (!settings) return;
@@ -233,55 +221,6 @@ export default function AdminPage() {
     );
   }
 
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 flex items-center justify-center px-4">
-        <div className="w-full max-w-md">
-          <div className="card-elevated p-8 text-center">
-            <PipPenguin size="lg" mood="calm" className="mb-6 mx-auto" />
-
-            <h1 className="text-2xl font-bold text-gray-800 mb-2">Admin Access</h1>
-            <p className="text-gray-600 mb-8">
-              This area contains sensitive settings. Please enter the admin password.
-            </p>
-
-            <form onSubmit={handleLogin} className="space-y-4">
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter admin password"
-                className="w-full p-4 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none text-center"
-                autoFocus
-              />
-
-              <button type="submit" className="w-full btn-primary">
-                Access Admin Panel
-              </button>
-            </form>
-
-            <div className="mt-6">
-              <button
-                onClick={() => router.push('/chat')}
-                className="text-sm text-gray-500 hover:text-gray-700 underline"
-              >
-                Back to Chat
-              </button>
-            </div>
-
-            {process.env.NEXT_PUBLIC_ADMIN_PASSWORD === undefined && (
-              <div className="mt-4 p-3 bg-yellow-50 rounded-lg border border-yellow-200">
-                <p className="text-xs text-yellow-700">
-                  <strong>Demo password:</strong> northstar123
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50">
 
@@ -302,18 +241,11 @@ export default function AdminPage() {
               <div className="flex items-center gap-3">
                 <PipPenguin size="sm" mood="happy" />
                 <div>
-                  <h1 className="text-2xl font-bold text-gray-800">Admin Settings</h1>
+                  <h1 className="text-2xl font-bold text-gray-800">Settings</h1>
                   <p className="text-gray-600">Manage your North Star experience</p>
                 </div>
               </div>
             </div>
-
-            <button
-              onClick={() => setIsAuthenticated(false)}
-              className="btn-secondary text-red-600 border-red-200 hover:bg-red-50"
-            >
-              Logout
-            </button>
           </div>
         </div>
       </div>

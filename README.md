@@ -1,6 +1,6 @@
 # North Star - Mental Health Companion App
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAakash-Ravish%2Fnorth-star&env=ANTHROPIC_API_KEY,NEXT_PUBLIC_ADMIN_PASSWORD,NEXT_PUBLIC_VAPID_PUBLIC_KEY,VAPID_PRIVATE_KEY&envDescription=API%20keys%20and%20configuration%20needed%20for%20North%20Star)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAakash-Ravish%2Fnorth-star&env=ANTHROPIC_API_KEY,NEXT_PUBLIC_VAPID_PUBLIC_KEY,VAPID_PRIVATE_KEY&envDescription=API%20keys%20and%20configuration%20needed%20for%20North%20Star)
 
 **Live demo:** [north-star-liard.vercel.app](https://north-star-liard.vercel.app)
 
@@ -18,7 +18,7 @@ A cheerful, safe space for mental wellness with **Pip**, your friendly penguin c
 - **Onboarding** (`/onboarding`) - 3-step setup flow
 - **Chat** (`/chat`) - Main conversation interface with Pip
 - **Journal** (`/journal`) - Mood tracking and history
-- **Admin** (`/admin`) - Settings and data management
+- **Settings** (`/admin`) - Settings and data management
 
 ### 🧩 **Components**
 - **PipPenguin** - Animated companion with mood reactions
@@ -85,7 +85,6 @@ Click the deploy button above to instantly deploy to Vercel, or follow the manua
    
    **Required:**
    - `ANTHROPIC_API_KEY` - Your Anthropic Claude API key
-   - `NEXT_PUBLIC_ADMIN_PASSWORD` - Admin panel password (e.g., "northstar123")
    
    **Optional (for push notifications):**
    - `NEXT_PUBLIC_VAPID_PUBLIC_KEY` - VAPID public key for push notifications
@@ -122,7 +121,7 @@ src/
 │   ├── onboarding/        # 3-step user setup
 │   ├── chat/              # Main chat interface
 │   ├── journal/           # Mood tracking and history
-│   └── admin/             # Settings and admin panel
+│   └── admin/             # Settings page
 ├── components/            # Reusable UI components
 │   ├── PipPenguin.tsx     # Animated companion
 │   ├── ChatBubble.tsx     # Message display
@@ -155,7 +154,7 @@ src/
 - Reflection prompts
 - Data export capabilities
 
-### Admin Panel
+### Settings
 - User profile management
 - App settings and preferences
 - Voice settings configuration
@@ -180,7 +179,7 @@ src/
 
 > ⚠️ **Not a substitute for professional care.** North Star is a wellness companion, not a medical or crisis service. Pip is an AI penguin, not a therapist. If you are struggling, reach a trained human at [findahelpline.com](https://findahelpline.com) (worldwide), or call your local emergency number if you are in immediate danger.
 
-> 🔑 **Admin password:** set via `NEXT_PUBLIC_ADMIN_PASSWORD`. Because it is a `NEXT_PUBLIC_` variable it is bundled into the client and is **not** a real security boundary — treat the admin panel as a convenience for a single local user, not as protected access.
+> **No password on Settings:** the page at `/admin` only shows and changes data stored in your own browser. Anyone using the same browser profile can open it.
 
 ## 🛠️ Tech Stack
 
